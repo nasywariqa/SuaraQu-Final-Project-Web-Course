@@ -1,17 +1,14 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
+@extends('layouts.admin')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
-                    {{ __("You're logged in as Admin!") }}
-                </div>
-            </div>
-        </div>
+@section('title', 'Dashboard Admin')
+
+@section('content')
+    <div class="pb-4 mb-6 border-b border-black">
+        <h1 class="text-2xl font-bold">
+            <span class="text-[#4e6a30]">Dashboard Admin</span>
+        </h1>
+        <p class="text-sm text-gray-600 mt-2">
+            Admin hanya mengelola data sistem (kategori, user/role).
+        </p>
     </div>
-</x-app-layout>
+@endsection

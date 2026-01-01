@@ -2,45 +2,66 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Profile;
-use App\Models\User;
-use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Redirect;
-use App\Http\Requests\ProfileUpdateRequest;
-use id;
-
 
 class ProfileController extends Controller
 {
     public function edit(Request $request)
     {
-        return view('masyarakat.profile.edit', [
+        return view('profile.edit', [
             'user' => $request->user(),
         ]);
     }
 
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(Request $request)
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
-
-        $request->user()->save();
-
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
-    }
-
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
+        $validated = $request->validate([
+            'name'      => ['required', 'string', 'max:255'],
+            'email'     => ['required', 'email'],
+            'nik'       => ['required', 'string', 'max:20'],
+            'no_hp'     => ['required', 'string', 'max:20'], // wajib untuk profile.complete
+            'alamat'    => ['required', 'string'],           // wajib untuk profile.complete
+            'foto_ktp'  => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
+        // Update user
+        $user->update([
+            'name'  => $validated['name'],
+            'email' => $validated['email'],
+        ]);
+
+        // Handle upload foto KTP (opsional)
+        $fotoPath = null;
+        if ($request->hasFile('foto_ktp')) {
+            $fotoPath = $request->file('foto_ktp')->store('ktp', 'public');
+        }
+
+        // Update or create profile
+        $profileData = [
+            'nik'    => $validated['nik'],
+            'no_hp'  => $validated['no_hp'],
+            'alamat' => $validated['alamat'],
+        ];
+
+        if ($fotoPath) {
+            $profileData['foto_ktp'] = $fotoPath;
+        }
+
+        $user->profile()->updateOrCreate(
+            ['user_id' => $user->id],
+            $profileData
+        );
+
+        return redirect()
+            ->route('profile.edit')
+            ->with('success', 'Profile berhasil diperbarui');
+    }
+
+    public function destroy(Request $request)
+    {
         $user = $request->user();
 
         Auth::logout();
@@ -50,6 +71,6 @@ class ProfileController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return Redirect::to('/');
+        return redirect()->route('welcome');
     }
 }

@@ -8,14 +8,19 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
-    public function handle(Request $request, Closure $next, $role): Response
+    public function handle(Request $request, Closure $next, string $roles): Response
     {
-        if (! $request->user()) {
+        $user = $request->user();
+
+        if (! $user) {
             return redirect()->route('login');
         }
 
-        if ($request->user()->role !== $role) {
-            abort(403, 'Unauthorized');
+        // roles bisa "admin" atau "admin,petugas"
+        $allowed = array_map('trim', explode(',', $roles));
+
+        if (! in_array($user->role, $allowed, true)) {
+            abort(403);
         }
 
         return $next($request);

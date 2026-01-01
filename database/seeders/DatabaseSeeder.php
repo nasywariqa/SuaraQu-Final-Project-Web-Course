@@ -3,19 +3,18 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Support\Carbon;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
+        $this->call([
+            KategoriAduanSeeder::class,
+        ]);
+        
         $users = [
             [
                 'name' => 'Admin Utama',
@@ -38,12 +37,15 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($users as $user) {
-            User::create([
-                'name'     => $user['name'],
-                'email'    => $user['email'],
-                'password' => Hash::make($user['password']),
-                'role'     => $user['role'],
-            ]);
+            User::updateOrCreate(
+                ['email' => $user['email']],
+                [
+                    'name' => $user['name'],
+                    'password' => Hash::make($user['password']),
+                    'role' => $user['role'],
+                    'email_verified_at' => Carbon::now(),
+                ]
+            );
         }
     }
 }

@@ -8,9 +8,10 @@ class LogAktivitas extends Model
 {
     protected $table = 'log_aktivitas';
 
-    protected $fillable = ['admin_id', 'aksi', 'detail'];
+    protected $fillable = ['user_id', 'aksi', 'detail'];
 
-    public function admin() {
-        return $this->belongsTo(User::class, 'admin_id');
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }
