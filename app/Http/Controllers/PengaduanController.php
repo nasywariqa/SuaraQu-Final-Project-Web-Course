@@ -20,7 +20,6 @@ class PengaduanController extends Controller
 
     public function store(Request $request)
     {
-        // validate() adalah method dari http\Request
         $validated = $request->validate([
             'kategori_id' => ['required', 'exists:kategori_aduans,id'],
             'judul'       => ['required', 'string', 'max:255'],
@@ -29,7 +28,6 @@ class PengaduanController extends Controller
             'latitude'    => ['nullable', 'numeric'],
             'longitude'   => ['nullable', 'numeric'],
 
-            // multi-file
             'lampiran'    => ['nullable', 'array'],
             'lampiran.*'  => ['file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
@@ -60,5 +58,16 @@ class PengaduanController extends Controller
         return redirect()
             ->route('masyarakat.riwayat')
             ->with('success', 'Pengaduan berhasil dikirim.');
+    }
+    
+    public function show(Request $request, Pengaduan $pengaduan)
+    {
+        if ($pengaduan->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $pengaduan->load(['kategori', 'lampirans', 'tanggapan']);
+
+        return view('masyarakat.pengaduan.show', compact('pengaduan'));
     }
 }

@@ -14,9 +14,7 @@ Route::get('/', function () {
     return view('welcome');
 })->name('welcome');
 
-// ======================
-// MASYARAKAT
-// ======================
+
 Route::middleware(['auth', 'verified', 'role:masyarakat'])->group(function () {
 
     Route::get('/dashboard', [UserController::class, 'dashboard'])
@@ -25,7 +23,6 @@ Route::middleware(['auth', 'verified', 'role:masyarakat'])->group(function () {
     Route::get('/riwayat', [UserController::class, 'riwayat'])
         ->name('masyarakat.riwayat');
 
-    // Profile khusus masyarakat
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
@@ -35,7 +32,6 @@ Route::middleware(['auth', 'verified', 'role:masyarakat'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 
-    // Pengaduan: wajib profile complete
     Route::middleware('profile.complete')->group(function () {
 
         Route::get('/pengaduan/create', [PengaduanController::class, 'create'])
@@ -43,12 +39,13 @@ Route::middleware(['auth', 'verified', 'role:masyarakat'])->group(function () {
 
         Route::post('/pengaduan/store', [PengaduanController::class, 'store'])
             ->name('masyarakat.pengaduan.store');
+            
+        Route::get('/pengaduan/{pengaduan}', [PengaduanController::class, 'show'])
+            ->name('masyarakat.pengaduan.show');
     });
 });
 
-// ======================
-// ADMIN (Sysadmin)
-// ======================
+
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/dashboard', [AdminController::class, 'dashboard'])
@@ -59,10 +56,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
 });
 
-
-// ======================
-// PETUGAS
-// ======================
 Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
 
     Route::get('/dashboard', [PetugasController::class, 'dashboard'])->name('dashboard');

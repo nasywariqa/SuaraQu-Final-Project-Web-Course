@@ -27,16 +27,15 @@ class UserController extends Controller
 
     public function riwayat(Request $request)
     {
-        $status = $request->query('status'); // boleh null
+        $status = $request->query('status');
 
-        // optional: validasi status biar query gak ngawur
         if ($status) {
             $request->validate([
                 'status' => [Rule::in(['belum_divalidasi', 'sudah_divalidasi', 'diproses', 'selesai'])]
             ]);
         }
 
-        $pengaduans = Pengaduan::with(['kategori', 'tanggapan']) // sekalian ambil tanggapan
+        $pengaduans = Pengaduan::with(['kategori', 'tanggapan']) 
             ->where('user_id', Auth::id())
             ->when($status, fn($q) => $q->where('status', $status))
             ->latest()
